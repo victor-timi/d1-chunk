@@ -1,0 +1,71 @@
+{
+  "name": "d1-chunk",
+  "version": "0.1.0",
+  "description": "Chunked selects, inserts and batches for Cloudflare D1 and Drizzle ORM, so no statement passes D1's 100 bound parameter limit (too many SQL variables).",
+  "keywords": [
+    "cloudflare",
+    "d1",
+    "drizzle",
+    "drizzle-orm",
+    "sqlite",
+    "chunk",
+    "batch",
+    "too-many-sql-variables",
+    "workers"
+  ],
+  "license": "MIT",
+  "author": "Victor Timi",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "peerDependencies": {
+    "drizzle-orm": ">=0.30.0"
+  },
+  "peerDependenciesMeta": {
+    "drizzle-orm": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/workers-types": "^5.20261112.1",
+    "@eslint/js": "^10.0.1",
+    "drizzle-orm": "^0.45.4",
+    "eslint": "^10.14.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^4.1.12"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20260815.1": true,
+    "workerd@1.20261110.1": true
+  }
+}
