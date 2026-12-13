@@ -9,3 +9,6 @@ export function assertChunkSize(size: number): void {
     throw new RangeError(`Chunk size must be a positive integer, received ${String(size)}.`);
   }
 }
+
+/** The longest SQL text D1 accepts in one statement, in bytes. Bound values do not count. */
+export const D1_MAX_STATEMENT_BYTES = 100_000;
