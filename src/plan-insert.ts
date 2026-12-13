@@ -65,11 +65,20 @@ export function planInsert<TTable extends SQLiteTable, TStatement extends BatchS
     parameters: maxParameters - (finished.parameters - plain.parameters),
     bytes: maxBytes - plain.head - (finished.bytes - plain.bytes),
   };
+  assertRoomForRows(budget);
   const groups =
     options.columnsPerRow === undefined
       ? packByCost(rows, (row) => rowCost(db, table, row), budget, ROW_SEPARATOR_BYTES)
       : chunk(rows, rowsPerStatement(options.columnsPerRow, budget.parameters));
   return groups.map(build);
+}
+
+function assertRoomForRows(budget: Cost): void {
+  if (budget.parameters < 1 || budget.bytes < 1) {
+    throw new RangeError(
+      `The statement leaves no room for rows: ${String(budget.parameters)} parameters and ${String(budget.bytes)} bytes of SQL remain after the insert's own values.`,
+    );
+  }
 }
 
 function rowCost<TTable extends SQLiteTable>(
