@@ -1,20 +1,19 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Lint, typecheck, test, build (Node ${{ matrix.node }})
+  verify:
+    name: make verify (Node ${{ matrix.node }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -26,12 +25,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: npm pack --dry-run
+      - run: make install
+      - run: make verify
 
   drizzle:
     name: Drizzle ${{ matrix.drizzle }}
@@ -46,7 +41,5 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm install --no-save drizzle-orm@${{ matrix.drizzle }}
-      - run: npm run typecheck
-      - run: npm test
+      - run: make install
+      - run: make drizzle DRIZZLE=${{ matrix.drizzle }}
