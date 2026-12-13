@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 - `insertInChunks` also keeps every statement under D1's 100,000 byte SQL text limit, measured per row, with a `maxStatementBytes` option. Rows with long inline `sql` values no longer fail with `SQLITE_TOOBIG`.
 - `insertInChunks` takes a `build` option for upserts such as `onConflictDoNothing()` and `onConflictDoUpdate()`. Values the upsert adds are counted against every statement.
 - `insertReturningInChunks` chunks inserts that use `returning()` and resolves to the returned rows in statement order.
+- A clear `RangeError` when an upsert's own values leave no room for rows.
 - `D1_MAX_STATEMENT_BYTES`, `BuildInsert` and `BatchStatement` exports.
 - CI tests on Drizzle 0.36, 0.45 and 1.0-rc.
 

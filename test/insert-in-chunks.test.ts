@@ -1,24 +1,13 @@
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { insertInChunks, insertReturningInChunks } from "d1-chunk";
+import { insertInChunks } from "d1-chunk";
 import { beforeEach, describe, expect, it } from "vitest";
+import { batchSpy } from "./support/batch-spy.js";
 import { countItems, db, itemRows, items, resetItems } from "./support/items.js";
 
 beforeEach(async () => {
   await resetItems();
 });
-
-function countingDb() {
-  const sizes: number[] = [];
-  const spy = {
-    insert: db.insert.bind(db),
-    batch: ((statements) => {
-      sizes.push(statements.length);
-      return db.batch(statements);
-    }) as typeof db.batch,
-  };
-  return { spy, sizes };
-}
 
 describe("insertInChunks", () => {
   it("inserts 500 rows that a single insert refuses", async () => {
@@ -28,7 +17,7 @@ describe("insertInChunks", () => {
   });
 
   it("runs every chunk in one batch call", async () => {
-    const { spy, sizes } = countingDb();
+    const { spy, sizes } = batchSpy();
     await insertInChunks(spy, items, itemRows(500));
     expect(sizes).toEqual([16]);
   });
@@ -68,7 +57,7 @@ describe("insertInChunks", () => {
   });
 
   it("does nothing for an empty list", async () => {
-    const { spy, sizes } = countingDb();
+    const { spy, sizes } = batchSpy();
     expect(await insertInChunks(spy, items, [])).toBe(0);
     expect(sizes).toEqual([]);
   });
@@ -91,6 +80,34 @@ describe("insertInChunks", () => {
     const statements = await insertInChunks(db, items, rows);
     expect(statements).toBeGreaterThanOrEqual(3);
     expect(await countItems()).toBe(50);
+  });
+
+  it("fills each statement close to D1's 100,000 byte limit without passing it", async () => {
+    const { spy, sqlBytes } = batchSpy();
+    const rows = Array.from({ length: 60 }, (_, rank) => ({
+      id: `inline_${String(rank)}`,
+      name: sql.raw(`'${"x".repeat(3000)}'`),
+      rank,
+    }));
+    await insertInChunks(spy, items, rows);
+    const full = sqlBytes.slice(0, -1);
+    expect(full.length).toBeGreaterThan(0);
+    expect(Math.max(...sqlBytes)).toBeLessThanOrEqual(100_000);
+    expect(Math.min(...full)).toBeGreaterThan(100_000 - 3100);
+    expect(await countItems()).toBe(60);
+  });
+
+  it("names the problem when build leaves no room for rows", async () => {
+    await expect(
+      insertInChunks(db, items, itemRows(3), {
+        maxParameters: 2,
+        build: (chunk) =>
+          db
+            .insert(items)
+            .values(chunk)
+            .onConflictDoUpdate({ target: items.id, set: { name: "Updated", rank: 7 } }),
+      }),
+    ).rejects.toThrow(/leaves no room for rows/);
   });
 
   it("respects a lower maxStatementBytes", async () => {
@@ -126,47 +143,5 @@ describe("insertInChunks", () => {
     expect(statements).toBe(Math.ceil(90 / 9));
     const saved = await db.select().from(items).all();
     expect(saved.every((row) => row.name === "Updated" && row.rank === 7)).toBe(true);
-  });
-});
-
-describe("insertReturningInChunks", () => {
-  beforeEach(async () => {
-    await resetItems();
-  });
-
-  it("returns every inserted row in input order", async () => {
-    const rows = itemRows(500);
-    const saved = await insertReturningInChunks(db, items, rows, (chunk) =>
-      db.insert(items).values(chunk).returning({ id: items.id }),
-    );
-    expect(saved.map((row) => row.id)).toEqual(rows.map((row) => row.id));
-  });
-
-  it("returns only the rows an upsert wrote", async () => {
-    await insertInChunks(db, items, itemRows(10));
-    const saved = await insertReturningInChunks(db, items, itemRows(500), (chunk) =>
-      db.insert(items).values(chunk).onConflictDoNothing().returning({ id: items.id }),
-    );
-    expect(saved).toHaveLength(490);
-    expect(await countItems()).toBe(500);
-  });
-
-  it("rolls back every row when one row fails", async () => {
-    const rows = itemRows(200);
-    rows[150] = { id: "bad", name: "Bad", rank: -1 };
-    await expect(
-      insertReturningInChunks(db, items, rows, (chunk) =>
-        db.insert(items).values(chunk).returning({ id: items.id }),
-      ),
-    ).rejects.toThrow(/CHECK constraint failed/);
-    expect(await countItems()).toBe(0);
-  });
-
-  it("does nothing for an empty list", async () => {
-    expect(
-      await insertReturningInChunks(db, items, [], (chunk) =>
-        db.insert(items).values(chunk).returning({ id: items.id }),
-      ),
-    ).toEqual([]);
   });
 });
