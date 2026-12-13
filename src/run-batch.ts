@@ -6,10 +6,19 @@ export async function runBatch(
   db: D1BatchDatabase,
   statements: readonly BatchItem<"sqlite">[],
 ): Promise<number> {
+  await batchResults(db, statements);
+  return statements.length;
+}
+
+/** Like `runBatch`, but resolves to each statement's result, in order. */
+export async function batchResults(
+  db: D1BatchDatabase,
+  statements: readonly BatchItem<"sqlite">[],
+): Promise<unknown[]> {
   const [first, ...rest] = statements;
   if (first === undefined) {
-    return 0;
+    return [];
   }
-  await db.batch([first, ...rest]);
-  return statements.length;
+  const results: readonly unknown[] = await db.batch([first, ...rest]);
+  return [...results];
 }

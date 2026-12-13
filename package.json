@@ -1,7 +1,7 @@
 {
   "name": "d1-chunk",
-  "version": "0.1.0",
-  "description": "Chunked selects, inserts and batches for Cloudflare D1 and Drizzle ORM, so no statement passes D1's 100 bound parameter limit (too many SQL variables).",
+  "version": "0.2.0",
+  "description": "Chunked selects, inserts, upserts and batches for Cloudflare D1 and Drizzle ORM, so no statement passes D1's 100 bound parameter or 100 KB SQL limits (too many SQL variables).",
   "keywords": [
     "cloudflare",
     "d1",

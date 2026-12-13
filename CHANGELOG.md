@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- `insertInChunks` also keeps every statement under D1's 100,000 byte SQL text limit, measured per row, with a `maxStatementBytes` option. Rows with long inline `sql` values no longer fail with `SQLITE_TOOBIG`.
+- `insertInChunks` takes a `build` option for upserts such as `onConflictDoNothing()` and `onConflictDoUpdate()`. Values the upsert adds are counted against every statement.
+- `insertReturningInChunks` chunks inserts that use `returning()` and resolves to the returned rows in statement order.
+- `D1_MAX_STATEMENT_BYTES`, `BuildInsert` and `BatchStatement` exports.
+- CI tests on Drizzle 0.36, 0.45 and 1.0-rc.
+
 ## [0.1.0] - 2026-11-12
 
 ### Added
