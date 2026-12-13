@@ -10,7 +10,7 @@ D1 rejects any statement that binds more than 100 parameters. With Drizzle ORM t
 
 - Typed end to end, no `any`, zero runtime dependencies
 - Writes stay all or nothing, because every chunk runs in a single D1 batch
-- Tested against a real local D1 database through `@cloudflare/vitest-pool-workers`
+- Tested against a real local D1 database through `@cloudflare/vitest-plugin`
 
 ## Before and after
 
