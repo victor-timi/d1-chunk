@@ -18,7 +18,9 @@ export async function selectInChunks<Id, Row>(
 ): Promise<Row[]> {
   const rows: Row[] = [];
   for (const idChunk of uniqueChunks(ids, options.size)) {
-    rows.push(...(await query(idChunk)));
+    for (const row of await query(idChunk)) {
+      rows.push(row);
+    }
   }
   return options.compare ? rows.sort(options.compare) : rows;
 }

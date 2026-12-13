@@ -85,4 +85,12 @@ describe("selectInChunks", () => {
     await expect(selectInChunks(itemIds(5), byIds, { size: 0 })).rejects.toThrow(RangeError);
     await expect(selectInChunks(itemIds(5), byIds, { size: 2.5 })).rejects.toThrow(RangeError);
   });
+
+  it("joins chunks that each return hundreds of thousands of rows", async () => {
+    const perChunk = 300_000;
+    const rows = await selectInChunks(itemIds(180), async (chunk) =>
+      Promise.resolve(Array.from({ length: perChunk }, (_, index) => `${chunk[0] ?? ""}:${String(index)}`)),
+    );
+    expect(rows).toHaveLength(2 * perChunk);
+  });
 });

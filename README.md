@@ -153,6 +153,10 @@ Resolves to the `D1Result` of each statement.
 
 The limit and the Drizzle side of it are tracked in [drizzle-team/drizzle-orm#2479](https://github.com/drizzle-team/drizzle-orm/issues/2479).
 
+## Contributing
+
+`make verify` runs the same gate as CI: lint, typecheck, tests on a real local D1, build and package checks. `make drizzle-versions` repeats the typecheck and tests on every supported Drizzle version. `docs/code-map.md` lists where everything lives.
+
 ## Licence
 
 MIT, by Victor Timi.
