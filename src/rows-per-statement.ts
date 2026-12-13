@@ -1,4 +1,5 @@
-import { assertChunkSize, D1_MAX_PARAMETERS } from "./limits.js";
+import { assertPositiveInteger } from "./assert-positive-integer.js";
+import { D1_MAX_PARAMETERS } from "./limits.js";
 
 /**
  * Rows that fit in one statement when each binds `parametersPerRow` values.
@@ -8,7 +9,7 @@ export function rowsPerStatement(
   parametersPerRow: number,
   maxParameters: number = D1_MAX_PARAMETERS,
 ): number {
-  assertChunkSize(parametersPerRow);
+  assertPositiveInteger(parametersPerRow, "parametersPerRow");
   const rows = Math.floor(maxParameters / parametersPerRow);
   if (rows < 1) {
     throw new RangeError(

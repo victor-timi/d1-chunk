@@ -13,6 +13,12 @@ All notable changes to this project are documented here. The format follows
 - `insertReturningInChunks` chunks inserts that use `returning()` and resolves to the returned rows in statement order.
 - A clear `RangeError` when an upsert's own values leave no room for rows.
 - `D1_MAX_STATEMENT_BYTES`, `BuildInsert` and `BatchStatement` exports.
+- Releases publish from GitHub Actions through npm trusted publishing, with provenance.
+
+### Fixed
+
+- `selectInChunks` no longer overflows the call stack when one chunk returns hundreds of thousands of rows.
+- Invalid `maxParameters` and `maxStatementBytes` values name the option in the error.
 - CI tests on Drizzle 0.36, 0.45 and 1.0-rc.
 
 ## [0.1.0] - 2026-11-12

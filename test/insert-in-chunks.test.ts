@@ -97,6 +97,15 @@ describe("insertInChunks", () => {
     expect(await countItems()).toBe(60);
   });
 
+  it("names the option when a budget is not a positive integer", async () => {
+    await expect(
+      insertInChunks(db, items, itemRows(3), { maxStatementBytes: 0 }),
+    ).rejects.toThrow(/maxStatementBytes must be a positive integer/);
+    await expect(
+      insertInChunks(db, items, itemRows(3), { maxParameters: 1.5 }),
+    ).rejects.toThrow(/maxParameters must be a positive integer/);
+  });
+
   it("names the problem when build leaves no room for rows", async () => {
     await expect(
       insertInChunks(db, items, itemRows(3), {
